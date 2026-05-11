@@ -11,6 +11,8 @@
         monthlyTotalIncome,
         annualTotalIncome,
         yearlySavings,
+        monthlySocialSecurity,
+        annualSocialSecurity,
         monthlyHousingFund,
         annualHousingFund,
         monthlyExpenses,
@@ -21,7 +23,8 @@
 
     const chartRef = ref<HTMLDivElement | null>(null);
     const radio = ref('chart');
-    const otherCost = ref(false);
+    const otherCostNum = ref(0);
+    const defaultForm = JSON.parse(JSON.stringify(defaultFormData));   // 深拷贝默认表单数据
 
     const chartOption = computed(() => {        
         // 生成时段标签
@@ -163,70 +166,85 @@
     };
 
     const handleReset = () => {
-        formData.value = { ...defaultFormData };
+        formData.value = defaultForm;   // 重置表单数据
+        otherCostNum.value = 0;      // 重置其他费用数量
+        formData.value.monthlyOther = Array(otherCostNum.value).fill(0);   // 清空其他费用数组
+        console.log(formData.value.returnRate);
     };
 
     const handleOtherCost = () => {
-        otherCost.value = true;
+        otherCostNum.value += 1;
+        formData.value.monthlyOther.push(0);
     }
 
 </script>
 
 <template>
-    <main class="flex flex-col items-center justify-center min-h-screen gap-1">
-        <div class="mt-8 grid grid-cols-2 grid-rows-1 gap-4">
+    <main class="flex flex-col items-center min-h-screen gap-1">
+        <div class="my-8 grid grid-cols-2 grid-rows-1 gap-4">
             <!-- 左边结果显示区 -->
-            <div class="flex-col justify-start item-center">
-                <Card title="收支预览" icon="🗒️" class="mb-6">
-                    <div class="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-200">
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600">月总收入</span>
-                            <span class="text-xl text-gray-700">
-                                {{ monthlyTotalIncome.toLocaleString() }} 万元
+            <div class="flex flex-col justify-start gap-6">
+                <Card title="收支预览" icon="🗒️">
+                    <div class="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                        <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">月总收入</span>
+                            <span class="text-base text-gray-700">
+                                {{ monthlyTotalIncome.toFixed(2).toLocaleString() }} 万元
                             </span>
                         </div>
-                        <div class="flex justify-between items-center mt-2">
-                            <span class="text-gray-600">年总收入</span>
-                            <span class="text-lg text-gray-700">
-                                {{ annualTotalIncome.toLocaleString() }} 万元
+                        <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">年总收入</span>
+                            <span class="text-base text-gray-700">
+                                {{ annualTotalIncome.toFixed(2).toLocaleString() }} 万元
                             </span>
                         </div>
-                        
                         <hr class="my-4">
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600">月公积金</span>
-                            <span class="text-xl text-gray-700">
-                                {{ (monthlyHousingFund || 0).toLocaleString() }} 元
+                        <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">月社保缴费</span>
+                            <span class="text-base text-gray-700">
+                                {{ (monthlySocialSecurity || 0).toFixed(2).toLocaleString() }} 元
                             </span>
                         </div>
-                        <div class="flex justify-between items-center mt-2">
-                            <span class="text-gray-600">年公积金</span>
-                            <span class="text-lg text-gray-700">
+                        <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">年社保缴费</span>
+                            <span class="text-base text-gray-700">
+                                {{ (annualSocialSecurity || 0).toFixed(2).toLocaleString() }} 元
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">月公积金</span>
+                            <span class="text-base text-gray-700">
+                                {{ (monthlyHousingFund || 0).toFixed(2).toLocaleString() }} 元
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">年公积金</span>
+                            <span class="text-base text-gray-700">
                                 {{ (annualHousingFund || 0).toFixed(2).toLocaleString() }} 元
                             </span>
                         </div>
                         <hr class="my-4">
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600">月总支出</span>
-                            <span class="text-xl text-gray-800">
-                                {{ (monthlyExpenses || 0).toLocaleString() }} 元
+                        <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">月总支出</span>
+                            <span class="text-base text-gray-800">
+                                {{ (monthlyExpenses || 0).toFixed(2).toLocaleString() }} 元
                             </span>
                         </div>
-                        <div class="flex justify-between items-center mt-2">
-                            <span class="text-gray-600">年总支出</span>
-                            <span class="text-lg text-gray-700">
-                                {{ (annualExpenses || 0).toLocaleString() }} 元
+                        <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">年总支出</span>
+                            <span class="text-base text-gray-700">
+                                {{ (annualExpenses || 0).toFixed(2).toLocaleString() }} 元
                             </span>
                         </div>
-                        <div class="flex justify-between items-center mt-2">
-                            <span class="text-gray-600">年总纳税</span>
-                            <span class="text-lg text-gray-700">
+                        <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">年总纳税</span>
+                            <span class="text-base text-gray-700">
                                 {{ (annualTax || 0).toFixed(2).toLocaleString() }} 元
                             </span>
                         </div>
                         <hr class="my-4">
-                        <div class="flex justify-between items-center mt-2">
-                            <span class="text-gray-600">年储蓄额（含公积金存款）</span>
+                        <div class="flex justify-between items-center my-2">
+                            <span class="text-lg text-gray-600">年储蓄额（含公积金存款）</span>
                             <span class="text-lg font-bold" :class="(yearlySavings || 0) >= 0 ? 'text-emerald-600' : 'text-red-500'">
                                 {{ (yearlySavings || 0).toFixed(2).toLocaleString() }} 元
                             </span>
@@ -234,7 +252,7 @@
                     </div>
                 </Card>
 
-                <Card title="资产预测" icon="📈" class="mb-6 relative">
+                <Card title="资产预测" icon="📈" class="relative">
                     <el-radio-group v-model="radio" size="small" fill="#26976A" class="absolute top-7 right-7">
                         <el-radio-button label="折线图" value="chart" />
                         <el-radio-button label="表格" value="table" />
@@ -248,12 +266,13 @@
                         </el-table>
                     </div>
                 </Card>
+                <button @click="handleReset">重置</button>
             </div>
 
             <!-- 右边输入区 -->
-            <div class="flex-col justify-start">
+            <div class="flex flex-col justify-start gap-6">
                 <!-- 资产盘点 -->
-                <Card title="资产盘点" icon="💰" class="mb-6">
+                <Card title="资产盘点" icon="💰">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <FormInput
                         v-model="formData.currentSaving"
@@ -273,7 +292,7 @@
                 </Card>
 
                 <!-- 收入规划 -->
-                <Card title="收入规划" icon="💵" class="mb-6">
+                <Card title="收入规划" icon="💵">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <FormInput
                         v-model="formData.monthlyIncome"
@@ -306,19 +325,60 @@
                     </div>
                 </Card>
 
-                <!-- 社保信息 -->
-                <Card title="社保信息" icon="🩹" class="mb-6">
+                <!-- 五险一金信息 -->
+                <Card title="五险一金" icon="🩹">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <FormInput
-                        v-model="formData.annualSocialSecurity"
-                        label="年社保缴纳金额"
+                        v-model="formData.pensionSecurityRate"
+                        label="养老保险缴纳比例"
                         placeholder=""
-                        suffix="元"
+                        suffix="%"
+                        :min="0"
+                        />
+                        <FormInput
+                        v-model="formData.medicalSecurityRate"
+                        label="医疗保险缴纳比例"
+                        placeholder=""
+                        suffix="%"
+                        :min="0"
+                        />
+                        <FormInput
+                        v-model="formData.unemploymentSecurityRate"
+                        label="失业保险缴纳比例"
+                        placeholder=""
+                        suffix="%"
                         :min="0"
                         />
                         <FormInput
                         v-model="formData.housingFundRatio"
                         label="公积金缴纳比例"
+                        placeholder=""
+                        suffix="%"
+                        :min="0"
+                        />
+                    </div>
+                </Card>
+
+                <!-- 金融参数 -->
+                <Card title="金融参数" icon="🏦">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormInput
+                        v-model="formData.housingFundRate"
+                        label="公积金储蓄利率"
+                        placeholder=""
+                        suffix="%"
+                        :min="0"
+                        />
+                        <FormInput
+                        v-model="formData.returnRate"
+                        label="资产年回报率"
+                        placeholder=""
+                        suffix="%"
+                        :min="0"
+                        />
+                        <FormInput
+                        v-model="formData.inflationRate"
+                        label="通胀率"
                         placeholder=""
                         suffix="%"
                         :min="0"
@@ -358,32 +418,36 @@
                         :min="0"
                         />
                         <FormInput
-                        v-if="otherCost"
-                        v-model="formData.monthlyOther"
-                        label="月其他"
+                        v-model="formData.annualCommercialInsurance"
+                        label="年商业保险"
                         placeholder=""
                         suffix="元"
                         :min="0"
                         />
-                        <div>
-                            <CirclePlusIcon @click="handleOtherCost" class="w-5 h-5 text-gray-500" />
+                        <FormInput
+                        v-for="index in otherCostNum"
+                        :key="index"
+                        v-model="formData.monthlyOther[index - 1]"
+                        :label="`月其他${index}`"
+                        placeholder=""
+                        suffix="元"
+                        :min="0"
+                        />
+                        <div class="flex justify-center items-center py-2">
+                            <CirclePlusIcon @click="handleOtherCost" class="w-5 h-5 text-gray-500 hover:text-gray-700 cursor-pointer" />
                         </div>
-                        
                     </div>
                 </Card>
             </div>
-
         </div>
 
-        <button @click="handleReset">重置</button>
+        
     </main>
-
-
 </template>
 
 <style scoped> 
     button {
-        @apply px-8 py-4 bg-white hover:bg-gray-50 text-gray-700 font-medium rounded-xl transition-all duration-300 
+        @apply mx-auto w-36 h-14 bg-white hover:bg-gray-50 text-gray-700 font-medium rounded-xl transition-all duration-300 
         border border-gray-300 shadow-sm hover:shadow cursor-pointer
     }
 </style>

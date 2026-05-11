@@ -14,15 +14,20 @@ export interface CapitalFormData {
   monthlyFood: number;          // 月饮食
   monthlyTransport: number;     // 月交通
   monthlyHealthCare: number;    // 月医疗
-  monthlyOther: number;          // 月其他
+  monthlyOther: Array<number>;          // 月其他
+  annualCommercialInsurance: number;     // 商业保险年支出
 
-  // 社保
-  annualSocialSecurity: number;   // 年社保缴费金额
+  // 五险一金
+  pensionSecurityRate: number;   // 养老保险缴纳比例
+  medicalSecurityRate: number;   // 医疗保险缴纳比例
+  unemploymentSecurityRate: number;   // 失业保险缴纳比例
   housingFundRate: number;        // 公积金储蓄利率
-  housingFundRatio: number;       // 公积金缴纳比例
 
-  // 投资
+  
+  // 金融参数
+  housingFundRatio: number;       // 公积金缴纳比例
   returnRate: number;          // 资产年回报率
+  inflationRate: number;       // 通胀率
 }
 
 export interface AssetDepletionPoint {

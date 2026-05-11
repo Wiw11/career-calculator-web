@@ -7,19 +7,21 @@ export const defaultFormData: CapitalFormData = {
   monthlyIncome: 1.2,
   sideIncome: 0,
   otherIncome: 0,
-  incomeGrowthRate: 5,
+  incomeGrowthRate: 3,
   monthlyRentOrMortgage: 1500,
   monthlyFood: 1200,
   monthlyTransport: 300,
   monthlyHealthCare: 1700,
-  monthlyOther: 0,
-  annualSocialSecurity: 15000,
+  monthlyOther: [],
+  annualCommercialInsurance: 2500,
+  pensionSecurityRate: 8,   // 养老保险缴纳比例
+  medicalSecurityRate: 2,   // 医疗保险缴纳比例
+  unemploymentSecurityRate: 0.3,   // 失业保险缴纳比例
   housingFundRate: 1.5,   // 公积金储蓄利率
   housingFundRatio: 12,   // 公积金缴纳比例
-  returnRate: 4          // 资产年回报率
+  returnRate: 4,          // 资产年回报率
+  inflationRate: 2     // 通胀率
 }
-
-const inflationRate = 0.02    // 假设通胀率为2%
 
 export function useCapitalFlow() { 
   const formData = ref<CapitalFormData>(defaultFormData);
@@ -29,12 +31,15 @@ export function useCapitalFlow() {
   const monthlyHousingFund = computed(() => (formData.value.housingFundRatio * 2 * formData.value.monthlyIncome * 100));   // 公司和个人按等比例缴纳公积金
   const annualHousingFund = computed(() => (monthlyHousingFund.value * 12));
   
-  const monthlyExpenses = computed(() => (formData.value.monthlyRentOrMortgage + formData.value.monthlyFood + formData.value.monthlyTransport + formData.value.monthlyHealthCare + formData.value.monthlyOther));
-  const annualExpenses = computed(() => (monthlyExpenses.value * 12));
+  const monthlyExpenses = computed(() => (formData.value.monthlyRentOrMortgage + formData.value.monthlyFood + formData.value.monthlyTransport + formData.value.monthlyHealthCare + formData.value.monthlyOther.reduce((sum, val) => sum + val, 0)));
+  const annualExpenses = computed(() => (monthlyExpenses.value * 12 + formData.value.annualCommercialInsurance));
+
+  const monthlySocialSecurity = computed(() => ((formData.value.pensionSecurityRate + formData.value.medicalSecurityRate + formData.value.unemploymentSecurityRate) * formData.value.monthlyIncome * 100));
+  const annualSocialSecurity = computed(() => (monthlySocialSecurity.value * 12));
   
-  const annualTax = computed(() => ((annualTotalIncome.value * 10000 - 60000 - annualHousingFund.value / 2 - formData.value.annualSocialSecurity - 1500 * 12) * 0.03));
+  const annualTax = computed(() => ((formData.value.monthlyIncome * 12 * 10000 - 60000 - annualHousingFund.value / 2 - annualSocialSecurity.value - 1500 * 12) * 0.03));
   
-  const yearlySavings = computed(() => (annualTotalIncome.value * 10000 + annualHousingFund.value - annualExpenses.value - formData.value.annualSocialSecurity - annualTax.value));
+  const yearlySavings = computed(() => (annualTotalIncome.value * 10000 + annualHousingFund.value - annualExpenses.value - annualSocialSecurity.value - annualTax.value));
 
   // 资产预测
   const futureYearlySaving = computed(() : AssetDepletionPoint[] => {
@@ -44,10 +49,11 @@ export function useCapitalFlow() {
     let cumulativeSaving = formData.value.currentSaving * 10000;       // 逐年累计主动储蓄
     let cumulativeHousingFund = formData.value.housingFundBalance * 10000;   // 逐年累计公积金
     for (let i = 0; i < 10; i++) {
-      const futureIncome = annualTotalIncome.value * 10000 * (1 + formData.value.incomeGrowthRate * i / 100);
-      const futureHousingFund = futureIncome * formData.value.housingFundRatio * 2 / 100;
-      const futureTax = (futureIncome - 60000 - futureHousingFund / 2 - formData.value.annualSocialSecurity - 1500 * 12) * 0.03;
-      const yearlyAssets = futureIncome - annualExpenses.value * (1 + inflationRate * i) - formData.value.annualSocialSecurity - futureTax;
+      const futureMainlyIncome = formData.value.monthlyIncome * 12 * 10000 * (1 + formData.value.incomeGrowthRate * i / 100);   // 主业收入
+      const futureIncome = annualTotalIncome.value * 10000 * (1 + formData.value.incomeGrowthRate * i / 100);   // 年度总收入
+      const futureHousingFund = futureMainlyIncome * formData.value.housingFundRatio * 2 / 100;
+      const futureTax = (futureMainlyIncome - 60000 - futureHousingFund / 2 - annualSocialSecurity.value - 1500 * 12) * 0.03;
+      const yearlyAssets = futureIncome - annualExpenses.value * (1 + formData.value.inflationRate * i / 100) - annualSocialSecurity.value - futureTax;
       if (i === 0){
         cumulativeSaving += yearlyAssets;
         cumulativeHousingFund += futureHousingFund;
@@ -68,6 +74,8 @@ export function useCapitalFlow() {
     monthlyTotalIncome,
     annualTotalIncome,
     yearlySavings,
+    monthlySocialSecurity,
+    annualSocialSecurity,
     monthlyHousingFund,
     annualHousingFund,
     monthlyExpenses,
