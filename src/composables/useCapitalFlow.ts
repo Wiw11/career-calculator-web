@@ -39,7 +39,7 @@ export function useCapitalFlow() {
   
   const annualTax = computed(() => ((formData.value.monthlyIncome * 12 * 10000 - 60000 - annualHousingFund.value / 2 - annualSocialSecurity.value - 1500 * 12) * 0.03));
   
-  const yearlySavings = computed(() => (annualTotalIncome.value * 10000 + annualHousingFund.value - annualExpenses.value - annualSocialSecurity.value - annualTax.value));
+  const yearlySavings = computed(() => (annualTotalIncome.value * 10000 + annualHousingFund.value / 2 - annualExpenses.value - annualSocialSecurity.value - annualTax.value));
 
   // 资产预测
   const futureYearlySaving = computed(() : AssetDepletionPoint[] => {
@@ -53,7 +53,7 @@ export function useCapitalFlow() {
       const futureIncome = annualTotalIncome.value * 10000 * (1 + formData.value.incomeGrowthRate * i / 100);   // 年度总收入
       const futureHousingFund = futureMainlyIncome * formData.value.housingFundRatio * 2 / 100;
       const futureTax = (futureMainlyIncome - 60000 - futureHousingFund / 2 - annualSocialSecurity.value - 1500 * 12) * 0.03;
-      const yearlyAssets = futureIncome - annualExpenses.value * (1 + formData.value.inflationRate * i / 100) - annualSocialSecurity.value - futureTax;
+      const yearlyAssets = futureIncome - futureHousingFund / 2 - annualExpenses.value * (1 + formData.value.inflationRate * i / 100) - annualSocialSecurity.value - futureTax;
       if (i === 0){
         cumulativeSaving += yearlyAssets;
         cumulativeHousingFund += futureHousingFund;

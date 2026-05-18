@@ -244,6 +244,12 @@
                         </div>
                         <hr class="my-4">
                         <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">年净储蓄额</span>
+                            <span class="text-base text-gray-600">
+                                {{ (yearlySavings - annualHousingFund || 0).toFixed(2).toLocaleString() }} 元
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center my-2">
                             <span class="text-lg text-gray-600">年储蓄额（含公积金存款）</span>
                             <span class="text-lg font-bold" :class="(yearlySavings || 0) >= 0 ? 'text-emerald-600' : 'text-red-500'">
                                 {{ (yearlySavings || 0).toFixed(2).toLocaleString() }} 元
