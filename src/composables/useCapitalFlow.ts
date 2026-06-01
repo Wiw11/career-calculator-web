@@ -39,6 +39,7 @@ export function useCapitalFlow() {
   
   const annualTax = computed(() => ((formData.value.monthlyIncome * 12 * 10000 - 60000 - annualHousingFund.value / 2 - annualSocialSecurity.value - 1500 * 12) * 0.03));
   
+  const monthlySavings = computed(() => (monthlyTotalIncome.value * 10000 - monthlyExpenses.value - monthlySocialSecurity.value - formData.value.annualCommercialInsurance / 12 + monthlyHousingFund.value / 2 - annualTax.value / 12));
   const yearlySavings = computed(() => (annualTotalIncome.value * 10000 + annualHousingFund.value / 2 - annualExpenses.value - annualSocialSecurity.value - annualTax.value));
 
   // 月度资产预测
@@ -60,7 +61,7 @@ export function useCapitalFlow() {
       else {
         j = currentMonth + i;
       }
-      points.push({ time: j, assets: cumulativeAssets });
+      points.push({ time: j, netAssets: cumulativeSaving / 10000, housingFund: cumulativeHousingFund / 10000, totalAssets: cumulativeAssets });
     }
 
     return points;  
@@ -89,7 +90,7 @@ export function useCapitalFlow() {
         cumulativeHousingFund = futureHousingFund + cumulativeHousingFund * (1 + formData.value.housingFundRate / 100);
         cumulativeAssets = (cumulativeSaving + cumulativeHousingFund) / 10000;
       }
-      points.push({ time: currentYear + i, assets: cumulativeAssets });
+      points.push({ time: currentYear + i, netAssets: cumulativeSaving / 10000, housingFund: cumulativeHousingFund / 10000, totalAssets: cumulativeAssets });
     }
     return points;
   })
@@ -98,6 +99,7 @@ export function useCapitalFlow() {
     formData,
     monthlyTotalIncome,
     annualTotalIncome,
+    monthlySavings,
     yearlySavings,
     monthlySocialSecurity,
     annualSocialSecurity,

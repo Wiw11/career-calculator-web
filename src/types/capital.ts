@@ -32,5 +32,7 @@ export interface CapitalFormData {
 
 export interface AssetDepletionPoint {
   time: number;
-  assets: number;
+  netAssets: number,     // 累计净储蓄
+  housingFund: number,   // 累计公积金
+  totalAssets: number    // 累计总资产（净储蓄+公积金）
 }

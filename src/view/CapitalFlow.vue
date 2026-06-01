@@ -2,14 +2,17 @@
     import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
     import Card from '@/components/Card.vue'
     import FormInput from '@/components/FormInput.vue'
-    import { CirclePlusIcon } from 'lucide-vue-next';
+    import { ArrowDownToLine, CirclePlusIcon } from 'lucide-vue-next';
     import { useCapitalFlow, defaultFormData } from '@/composables/useCapitalFlow';
     import * as echarts from 'echarts';
+    import * as XLSX from 'xlsx';
+    import { saveAs } from 'file-saver';
 
     const {
         formData,
         monthlyTotalIncome,
         annualTotalIncome,
+        monthlySavings,
         yearlySavings,
         monthlySocialSecurity,
         annualSocialSecurity,
@@ -53,7 +56,7 @@
         // 生成时段标签
         const {assetsSeries, xName} = chartData.value;
         const timeLabels = assetsSeries ? assetsSeries.map(d => d.time) : [];
-        const values = assetsSeries ? assetsSeries.map(d => d.assets) : [];
+        const values = assetsSeries ? assetsSeries.map(d => d.totalAssets) : [];
 
         return {
             title: {
@@ -210,6 +213,37 @@
         formData.value.monthlyOther.push(0);
     }
 
+    const handleExportExcel = () => {
+        let tableName = "";
+        if (radio1.value === 'yearly'){
+            tableName = "年度累计资产预测结果.xlsx";
+        }
+        else if (radio1.value === 'monthly'){
+            tableName = "月度累计资产预测结果.xlsx";
+        }
+
+        // 创建一个工作簿
+        const workbook = XLSX.utils.book_new();
+        
+        // 将表格数据转换为工作表
+        const worksheet = XLSX.utils.json_to_sheet(chartData.value.assetsSeries);
+        
+        // 将工作表添加到工作簿
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+        
+        // 生成 Excel 文件
+        const excelBuffer = XLSX.write(workbook, {
+            bookType: 'xlsx',
+            type: 'array'
+        });
+        
+        // 创建 Blob 对象
+        const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+        
+        // 使用 file-saver 库下载文件
+        saveAs(blob, tableName);
+    }
+
 </script>
 
 <template>
@@ -235,57 +269,69 @@
                         <div class="flex justify-between items-center my-2">
                             <span class="text-base text-gray-600">月社保缴费</span>
                             <span class="text-base text-gray-700">
-                                {{ (monthlySocialSecurity || 0).toFixed(2).toLocaleString() }} 元
+                                {{ (monthlySocialSecurity || 0).toFixed(0).toLocaleString() }} 元
                             </span>
                         </div>
                         <div class="flex justify-between items-center my-2">
                             <span class="text-base text-gray-600">年社保缴费</span>
                             <span class="text-base text-gray-700">
-                                {{ (annualSocialSecurity || 0).toFixed(2).toLocaleString() }} 元
+                                {{ (annualSocialSecurity || 0).toFixed(0).toLocaleString() }} 元
                             </span>
                         </div>
                         <div class="flex justify-between items-center my-2">
                             <span class="text-base text-gray-600">月公积金</span>
                             <span class="text-base text-gray-700">
-                                {{ (monthlyHousingFund || 0).toFixed(2).toLocaleString() }} 元
+                                {{ (monthlyHousingFund || 0).toFixed(0).toLocaleString() }} 元
                             </span>
                         </div>
                         <div class="flex justify-between items-center my-2">
                             <span class="text-base text-gray-600">年公积金</span>
                             <span class="text-base text-gray-700">
-                                {{ (annualHousingFund || 0).toFixed(2).toLocaleString() }} 元
+                                {{ (annualHousingFund || 0).toFixed(0).toLocaleString() }} 元
                             </span>
                         </div>
                         <hr class="my-4">
                         <div class="flex justify-between items-center my-2">
                             <span class="text-base text-gray-600">月总支出</span>
                             <span class="text-base text-gray-800">
-                                {{ (monthlyExpenses || 0).toFixed(2).toLocaleString() }} 元
+                                {{ (monthlyExpenses || 0).toFixed(0).toLocaleString() }} 元
                             </span>
                         </div>
                         <div class="flex justify-between items-center my-2">
                             <span class="text-base text-gray-600">年总支出</span>
                             <span class="text-base text-gray-700">
-                                {{ (annualExpenses || 0).toFixed(2).toLocaleString() }} 元
+                                {{ (annualExpenses || 0).toFixed(0).toLocaleString() }} 元
                             </span>
                         </div>
                         <div class="flex justify-between items-center my-2">
                             <span class="text-base text-gray-600">年总纳税</span>
                             <span class="text-base text-gray-700">
-                                {{ (annualTax || 0).toFixed(2).toLocaleString() }} 元
+                                {{ (annualTax || 0).toFixed(0).toLocaleString() }} 元
                             </span>
                         </div>
                         <hr class="my-4">
                         <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">月净储蓄额</span>
+                            <span class="text-base text-gray-600">
+                                {{ (monthlySavings - monthlyHousingFund || 0).toFixed(0).toLocaleString() }} 元
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center my-2">
+                            <span class="text-base text-gray-600">月储蓄额</span>
+                            <span class="text-base text-gray-600">
+                                {{ (monthlySavings || 0).toFixed(0).toLocaleString() }} 元
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center my-2">
                             <span class="text-base text-gray-600">年净储蓄额</span>
                             <span class="text-base text-gray-600">
-                                {{ (yearlySavings - annualHousingFund || 0).toFixed(2).toLocaleString() }} 元
+                                {{ (yearlySavings - annualHousingFund || 0).toFixed(0).toLocaleString() }} 元
                             </span>
                         </div>
                         <div class="flex justify-between items-center my-2">
                             <span class="text-base font-bold text-gray-600">年储蓄额（含公积金存款）</span>
                             <span class="text-lg font-bold" :class="(yearlySavings || 0) >= 0 ? 'text-emerald-600' : 'text-red-500'">
-                                {{ (yearlySavings || 0).toFixed(2).toLocaleString() }} 元
+                                {{ (yearlySavings || 0).toFixed(0).toLocaleString() }} 元
                             </span>
                         </div>
                     </div>
@@ -294,8 +340,8 @@
                 <Card title="资产预测" icon="📈" class="relative">
                     <div class="absolute top-7 right-7 flex gap-5 justify-end">
                         <el-radio-group v-model="radio1" size="small" fill="#3293DC">
-                            <el-radio-button label="年度" value="yearly" />
                             <el-radio-button label="月度" value="monthly" />
+                            <el-radio-button label="年度" value="yearly" />
                         </el-radio-group>
                         <el-radio-group v-model="radio2" size="small" fill="#26976A">
                             <el-radio-button label="折线图" value="chart" />
@@ -304,12 +350,17 @@
                     </div>
                     
                     <div v-if="radio2 === 'chart'" ref="chartRef" class="w-full h-96 max-h-96"></div>
+                    <div v-if="radio2 === 'table'" class="absolute top-15 right-7">
+                        <ArrowDownToLine @click="handleExportExcel" class="w-5 h-5 text-gray-500 hover:text-gray-700 cursor-pointer"/>
+                    </div>
 
                     <div v-if="radio2 === 'table'" class="flex flex-col items-center justify-start gap-1">
                         <h2 class="text-0.5xl font-semibold text-gray-800">累计资产预测详情</h2>
-                        <el-table :data="chartData.assetsSeries" border stripe style="width: 70%">
-                            <el-table-column prop="time" :label="chartData.xName" width="180" format="date" />
-                            <el-table-column prop="assets" label="累计储蓄额（万元）" width="180" :formatter="formatAssets" />
+                        <el-table :data="chartData.assetsSeries" border stripe style="width: 100%">
+                            <el-table-column prop="time" :label="chartData.xName" format="date" />
+                            <el-table-column prop="netAssets" label="累计净储蓄（万元）"  :formatter="formatAssets" />
+                            <el-table-column prop="housingFund" label="累计公积金（万元）"  :formatter="formatAssets" />
+                            <el-table-column prop="totalAssets" label="累计总资产（万元）"  :formatter="formatAssets" />
                         </el-table>
                     </div>
                 </Card>
@@ -487,8 +538,6 @@
                 </Card>
             </div>
         </div>
-
-        
     </main>
 </template>
 
