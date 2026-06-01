@@ -13,7 +13,7 @@ export const defaultFormData: CapitalFormData = {
   monthlyTransport: 300,
   monthlyHealthCare: 1700,
   monthlyOther: [],
-  annualCommercialInsurance: 2500,
+  annualCommercialInsurance: 3803,
   pensionSecurityRate: 8,   // 养老保险缴纳比例
   medicalSecurityRate: 2,   // 医疗保险缴纳比例
   unemploymentSecurityRate: 0.3,   // 失业保险缴纳比例
@@ -41,7 +41,32 @@ export function useCapitalFlow() {
   
   const yearlySavings = computed(() => (annualTotalIncome.value * 10000 + annualHousingFund.value / 2 - annualExpenses.value - annualSocialSecurity.value - annualTax.value));
 
-  // 资产预测
+  // 月度资产预测
+  const futureMonthlySaving = computed(() : AssetDepletionPoint[] => {
+    const points: AssetDepletionPoint[] = [];
+    let currentMonth = new Date().getMonth() + 1;
+    let cumulativeAssets = 0;    // 逐月累计资产
+    let cumulativeSaving = formData.value.currentSaving * 10000;       // 逐月累计主动储蓄
+    let cumulativeHousingFund = formData.value.housingFundBalance * 10000;   // 逐月累计公积金
+    let j = 0;
+    for (let i = 0; i < 12; i++) {
+      cumulativeSaving += monthlyTotalIncome.value * 10000 - monthlyExpenses.value - monthlySocialSecurity.value - formData.value.annualCommercialInsurance / 12 - monthlyHousingFund.value / 2 - annualTax.value / 12;
+      cumulativeHousingFund += monthlyHousingFund.value;
+      cumulativeAssets = (cumulativeSaving + cumulativeHousingFund) / 10000;
+
+      if (currentMonth + i > 12) {
+        j = currentMonth + i - 12;
+      }
+      else {
+        j = currentMonth + i;
+      }
+      points.push({ time: j, assets: cumulativeAssets });
+    }
+
+    return points;  
+  });
+
+  // 年度资产预测
   const futureYearlySaving = computed(() : AssetDepletionPoint[] => {
     const points: AssetDepletionPoint[] = [];
     let currentYear = new Date().getFullYear();
@@ -64,7 +89,7 @@ export function useCapitalFlow() {
         cumulativeHousingFund = futureHousingFund + cumulativeHousingFund * (1 + formData.value.housingFundRate / 100);
         cumulativeAssets = (cumulativeSaving + cumulativeHousingFund) / 10000;
       }
-      points.push({ year: currentYear + i, assets: cumulativeAssets });
+      points.push({ time: currentYear + i, assets: cumulativeAssets });
     }
     return points;
   })
@@ -81,6 +106,7 @@ export function useCapitalFlow() {
     monthlyExpenses,
     annualExpenses,
     annualTax,
+    futureMonthlySaving,
     futureYearlySaving
   };
 }

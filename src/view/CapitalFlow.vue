@@ -18,18 +18,42 @@
         monthlyExpenses,
         annualExpenses,
         annualTax,
+        futureMonthlySaving,
         futureYearlySaving
     } = useCapitalFlow();
 
     const chartRef = ref<HTMLDivElement | null>(null);
-    const radio = ref('chart');
+    const radio1 = ref('monthly');
+    const radio2 = ref('chart');
     const otherCostNum = ref(0);
     const defaultForm = JSON.parse(JSON.stringify(defaultFormData));   // 深拷贝默认表单数据
 
+    const chartData = computed(() => {     // 组装图表数据源
+        if (radio1.value === 'yearly'){
+            return {
+                assetsSeries: futureYearlySaving.value ? futureYearlySaving.value : [],
+                xName: '年份'
+            };
+        }
+        else if (radio1.value === 'monthly'){
+            return {
+                assetsSeries: futureMonthlySaving.value ? futureMonthlySaving.value : [],
+                xName: '月份'
+            };
+        }
+        else {
+            return {
+                assetsSeries: [],
+                xName: ''
+            };
+        }
+    })
+
     const chartOption = computed(() => {        
         // 生成时段标签
-        const timeLabels = futureYearlySaving.value ? futureYearlySaving.value.map(d => d.year) : [];
-        const assetsSeries = futureYearlySaving.value ? futureYearlySaving.value.map(d => d.assets.toFixed(2)) : [];
+        const {assetsSeries, xName} = chartData.value;
+        const timeLabels = assetsSeries ? assetsSeries.map(d => d.time) : [];
+        const values = assetsSeries ? assetsSeries.map(d => d.assets) : [];
 
         return {
             title: {
@@ -44,6 +68,11 @@
                 trigger: 'axis',
                 axisPointer: {
                     type: 'cross'
+                },
+                formatter: (params: any) => {
+                    if (!params || params.length === 0) return '';
+                    const data = params[0];
+                    return `${data.name}<br/>${data.seriesName}: ${data.value.toFixed(2)} 万元`;
                 }
             },
             legend: {
@@ -58,7 +87,7 @@
                 containLabel: true
             },
             xAxis: {
-                name: '年份',
+                name: xName,
                 nameLocation: 'middle',
                 nameGap: 30,
                 type: 'category',
@@ -83,7 +112,7 @@
                     name: '累计储蓄额',
                     type: 'line',
                     yAxisIndex: 0,
-                    data: assetsSeries,
+                    data: values,
                     smooth: true,
                     itemStyle: {
                         color: '#26976A'
@@ -115,7 +144,7 @@
 
     // Watch for chart option changes and update the chart
     watch(chartOption, (newOption) => {
-        if (chartInstance && radio.value === 'chart') {
+        if (chartInstance && radio2.value === 'chart') {
             chartInstance.setOption(newOption, true);
         }
     }, { deep: true });
@@ -128,7 +157,7 @@
     };
 
     // Watch for radio change to toggle visibility
-    watch(radio, (newVal, oldVal) => {
+    watch(radio2, (newVal, oldVal) => {
         if (newVal === 'chart') {
             // 切换到图表视图时，重新初始化图表
             nextTick(() => {
@@ -143,9 +172,14 @@
         }
     });
 
+    watch(radio1, () => {
+        nextTick(() => {
+            refreshChart();
+        });
+    });
+
     onMounted(() => {
-        // Initialize chart if default view is 'chart'
-        if (radio.value === 'chart') {
+        if (radio2.value === 'chart') {
             nextTick(() => {
                 initChart();
             });
@@ -169,7 +203,6 @@
         formData.value = defaultForm;   // 重置表单数据
         otherCostNum.value = 0;      // 重置其他费用数量
         formData.value.monthlyOther = Array(otherCostNum.value).fill(0);   // 清空其他费用数组
-        console.log(formData.value.returnRate);
     };
 
     const handleOtherCost = () => {
@@ -250,7 +283,7 @@
                             </span>
                         </div>
                         <div class="flex justify-between items-center my-2">
-                            <span class="text-lg text-gray-600">年储蓄额（含公积金存款）</span>
+                            <span class="text-base font-bold text-gray-600">年储蓄额（含公积金存款）</span>
                             <span class="text-lg font-bold" :class="(yearlySavings || 0) >= 0 ? 'text-emerald-600' : 'text-red-500'">
                                 {{ (yearlySavings || 0).toFixed(2).toLocaleString() }} 元
                             </span>
@@ -259,15 +292,23 @@
                 </Card>
 
                 <Card title="资产预测" icon="📈" class="relative">
-                    <el-radio-group v-model="radio" size="small" fill="#26976A" class="absolute top-7 right-7">
-                        <el-radio-button label="折线图" value="chart" />
-                        <el-radio-button label="表格" value="table" />
-                    </el-radio-group>
-                    <div v-if="radio === 'chart'" ref="chartRef" class="w-full h-96 max-h-96"></div>
-                    <div v-if="radio === 'table'" class="flex flex-col items-center justify-start gap-1">
+                    <div class="absolute top-7 right-7 flex gap-5 justify-end">
+                        <el-radio-group v-model="radio1" size="small" fill="#3293DC">
+                            <el-radio-button label="年度" value="yearly" />
+                            <el-radio-button label="月度" value="monthly" />
+                        </el-radio-group>
+                        <el-radio-group v-model="radio2" size="small" fill="#26976A">
+                            <el-radio-button label="折线图" value="chart" />
+                            <el-radio-button label="表格" value="table" />
+                        </el-radio-group>
+                    </div>
+                    
+                    <div v-if="radio2 === 'chart'" ref="chartRef" class="w-full h-96 max-h-96"></div>
+
+                    <div v-if="radio2 === 'table'" class="flex flex-col items-center justify-start gap-1">
                         <h2 class="text-0.5xl font-semibold text-gray-800">累计资产预测详情</h2>
-                        <el-table :data="futureYearlySaving" border stripe style="width: 70%">
-                            <el-table-column prop="year" label="年份" width="180" format="date" />
+                        <el-table :data="chartData.assetsSeries" border stripe style="width: 70%">
+                            <el-table-column prop="time" :label="chartData.xName" width="180" format="date" />
                             <el-table-column prop="assets" label="累计储蓄额（万元）" width="180" :formatter="formatAssets" />
                         </el-table>
                     </div>

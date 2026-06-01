@@ -31,6 +31,6 @@ export interface CapitalFormData {
 }
 
 export interface AssetDepletionPoint {
-  year: number;
+  time: number;
   assets: number;
 }
