@@ -198,7 +198,8 @@
         window.removeEventListener('resize', handleResize);
     });
 
-    const formatAssets = (cellValue: any) => {
+    const formatAssets = (row: any, column: any, cellValue: any) => {
+        console.log(row, column);
         return Number(cellValue).toFixed(2);   // 保留两位小数
     };
 
