@@ -481,6 +481,13 @@
                         suffix="%"
                         :min="0"
                         />
+                        <FormInput
+                        v-model="formData.currentTime"
+                        label="当前月份/年份"
+                        placeholder="1"
+                        suffix="月/年"
+                        :min="1"
+                        />
                     </div>
                 </Card>
 

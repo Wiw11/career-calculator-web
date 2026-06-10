@@ -28,6 +28,7 @@ export interface CapitalFormData {
   housingFundRatio: number;       // 公积金缴纳比例
   returnRate: number;          // 资产年回报率
   inflationRate: number;       // 通胀率
+  currentTime: number;         // 当前月份/年份
 }
 
 export interface AssetDepletionPoint {

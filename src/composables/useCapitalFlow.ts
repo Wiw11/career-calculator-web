@@ -20,7 +20,8 @@ export const defaultFormData: CapitalFormData = {
   housingFundRate: 1.5,   // 公积金储蓄利率
   housingFundRatio: 12,   // 公积金缴纳比例
   returnRate: 4,          // 资产年回报率
-  inflationRate: 2     // 通胀率
+  inflationRate: 2,     // 通胀率
+  currentTime: new Date().getMonth() + 1    // 当前月份
 }
 
 export function useCapitalFlow() { 
@@ -45,7 +46,6 @@ export function useCapitalFlow() {
   // 月度资产预测
   const futureMonthlySaving = computed(() : AssetDepletionPoint[] => {
     const points: AssetDepletionPoint[] = [];
-    let currentMonth = new Date().getMonth() + 1;
     let cumulativeAssets = 0;    // 逐月累计资产
     let cumulativeSaving = formData.value.currentSaving * 10000;       // 逐月累计主动储蓄
     let cumulativeHousingFund = formData.value.housingFundBalance * 10000;   // 逐月累计公积金
@@ -54,6 +54,11 @@ export function useCapitalFlow() {
       cumulativeSaving += monthlyTotalIncome.value * 10000 - monthlyExpenses.value - monthlySocialSecurity.value - formData.value.annualCommercialInsurance / 12 - monthlyHousingFund.value / 2 - annualTax.value / 12;
       cumulativeHousingFund += monthlyHousingFund.value;
       cumulativeAssets = (cumulativeSaving + cumulativeHousingFund) / 10000;
+
+      let currentMonth = new Date().getMonth() + 1
+      if (formData.value.currentTime <= 12){
+        currentMonth = formData.value.currentTime;
+      }
 
       if (currentMonth + i > 12) {
         j = currentMonth + i - 12;
@@ -90,6 +95,11 @@ export function useCapitalFlow() {
         cumulativeHousingFund = futureHousingFund + cumulativeHousingFund * (1 + formData.value.housingFundRate / 100);
         cumulativeAssets = (cumulativeSaving + cumulativeHousingFund) / 10000;
       }
+
+      if (formData.value.currentTime > currentYear){
+        currentYear = formData.value.currentTime;
+      }
+
       points.push({ time: currentYear + i, netAssets: cumulativeSaving / 10000, housingFund: cumulativeHousingFund / 10000, totalAssets: cumulativeAssets });
     }
     return points;
