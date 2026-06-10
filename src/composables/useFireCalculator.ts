@@ -39,14 +39,6 @@ const PROPERTY_DISCOUNT_RATE = 0.7; // 房产变现折扣率
 const SOCIAL_SECURITY_REQUIRED_YEARS = 20;
 const DEFAULT_RETURN_RATE = 0.04;
 
-// 各城市等级基础消费
-const CITY_BASE_EXPENSES: Record<string, number> = {
-  tier1: 8000,    // 一线城市
-  tier2: 5000,    // 二线城市
-  tier3: 3500,    // 三线城市
-  rural: 2500,    // 乡村
-};
-
 // 社保补缴档位金额
 const SOCIAL_SECURITY_TOP_UP_AMOUNTS: Record<string, number> = {
   none: 0,

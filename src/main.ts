@@ -7,7 +7,6 @@ import App from './App.vue'
 
 const app = createApp(App)
 
-app.config.devtools = true
 app.use(ElementPlus)
 app.use(router)
 app.mount('#app')

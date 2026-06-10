@@ -210,7 +210,7 @@ const updateChart = () => {
               },
               label: {
                 formatter: `FIRE ${props.fireAge}岁`,
-                position: 'top',
+                position: 'insideEndTop' as 'insideEndTop',
                 color: '#f59e0b',
                 fontSize: 11
               }
@@ -225,7 +225,7 @@ const updateChart = () => {
               },
               label: {
                 formatter: `耗尽 ${data[depletionIdx].age}岁`,
-                position: 'bottom',
+                position: 'insideEndBottom' as 'insideEndBottom',
                 color: '#ef4444',
                 fontSize: 11
               }
